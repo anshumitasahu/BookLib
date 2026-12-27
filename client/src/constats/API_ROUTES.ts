@@ -1,0 +1,14 @@
+const baseUrl = "http://localhost:3000"
+
+export const API_ROUTES = {
+  CATEGORIES: {
+    GET: `${baseUrl}/api/categories/get`
+  },
+  BOOKS: {
+    GET: `${baseUrl}/api/books/get`,
+    GETBYID: (id: string) => `${baseUrl}/api/books/get/${id}`
+  },
+  CHAPTERS: {
+    GET: (id: string) => `${baseUrl}/api/chapters/get/${id}`
+  }
+}

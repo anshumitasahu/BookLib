@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* From Uiverse.io by SteveBloX */
+.progress-loader {
+  width: 150px;
+  background: rgba(201, 201, 201, 0.452);
+  height: 7px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress {
+  width: 50px;
+  height: 7px;
+  border-radius: 10px;
+  background: #8C72E6;
+  transition: 0.5s;
+  animation: 5s cubic-bezier(0.4, 1.01, 1, 1) infinite;
+}
+
+.primary {
+  background-color: #8C72E6;
+}
+
+.primary:hover {
+  background-color: #8A6EE0;
+}
+
+.background {
+  background-color: #E6DDFB;
+}
