@@ -63,9 +63,9 @@ export default function Home() {
           >
             <MagnifyingGlassIcon size={25} />
           </button>
-          <div 
-          className="bg-[#E6DDFB]/40 p-2 rounded-xl font-extrabold"
-          // onClick={}
+          <div
+            className="bg-[#E6DDFB]/40 p-2 rounded-xl font-extrabold"
+            onClick={() => navigate("/create/books")}
           >
             <PlusIcon size={25} />
           </div>

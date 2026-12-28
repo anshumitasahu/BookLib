@@ -4,13 +4,14 @@ import { prisma } from "../prisma/prismaClient";
 
 export const PostBooks = async (req: Request, res: Response) => {
   try {
-    const { name, author, categoryIds, rating } = req.body as CreateBookProps;
+    const { name, author, categoryIds, rating, coverImage } = req.body as CreateBookProps;
 
     const postBooks = await prisma.book.create({
       data: {
         author,
         name,
         rating,
+        coverImage,
         categories: {
           connect: categoryIds.map((id: number) => ({ id }))
         }
@@ -20,7 +21,7 @@ export const PostBooks = async (req: Request, res: Response) => {
     return res.status(200).json({
       success: true,
       message: "Posted Book",
-      data: null
+      data: postBooks
     })
   } catch (error) {
     console.log(error, "PostBooks")

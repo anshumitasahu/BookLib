@@ -23,6 +23,7 @@ model Book {
   id         Int     @id @default(autoincrement())
   name       String
   author     String
+  coverImage String?
   rating     Decimal @db.Decimal(2, 1)
 
   categories Categories[]
@@ -31,7 +32,6 @@ model Book {
 
 model Chapter {
   id      Int    @id @default(autoincrement())
-  name    String
   number  Int
   title   String
   context String

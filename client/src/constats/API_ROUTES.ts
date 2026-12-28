@@ -6,9 +6,11 @@ export const API_ROUTES = {
   },
   BOOKS: {
     GET: `${baseUrl}/api/books/get`,
-    GETBYID: (id: string) => `${baseUrl}/api/books/get/${id}`
+    GETBYID: (id: string) => `${baseUrl}/api/books/get/${id}`,
+    POST: `${baseUrl}/api/books/post`
   },
   CHAPTERS: {
-    GET: (id: string) => `${baseUrl}/api/chapters/get/${id}`
+    GET: (id: string) => `${baseUrl}/api/chapters/get/${id}`,
+    POST: `${baseUrl}/api/chapters/post`
   }
 }

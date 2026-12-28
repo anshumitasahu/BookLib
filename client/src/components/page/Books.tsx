@@ -1,5 +1,4 @@
 import { ArrowLeftIcon, CaretCircleLeftIcon, CaretCircleRightIcon, DotsThreeVerticalIcon } from "@phosphor-icons/react";
-
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
@@ -8,7 +7,6 @@ import { API_ROUTES } from "../../constats/API_ROUTES";
 
 export interface Chapters {
   number: number;
-  name: string;
   id: number;
   title: string;
   context: string;
@@ -20,6 +18,7 @@ export interface ChaptersByBooks {
   name: string;
   author: string;
   rating: number;
+  coverImage: string;
   id: number;
 }
 
@@ -140,7 +139,7 @@ export default function Books() {
 
         {/*book img */}
         <img
-          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSTicaD_obL6i2tbfJzX7JZwRUYooAPiRcDnUWyyQs-Q&s"
+          src={book.coverImage}
           alt={book.name}
           className="absolute left-1/2 top-25 w-41.25 -translate-x-1/2 rounded-xl"
         />

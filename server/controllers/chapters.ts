@@ -4,16 +4,16 @@ import type { CreateChapterProps } from "../shared/chapters.models";
 
 export const PostChapters = async (req: Request, res: Response) => {
   try {
-    const bookId = Number(req.params.id);
-    const { name, number, title, context } = req.body as CreateChapterProps;
-
-    if (!bookId) {
-      return console.log('bookId null')
-    }
+    const { number, title, context, bookId } = req.body as CreateChapterProps;
 
     const postChapters = await prisma.chapter.create({
       data: {
-        name, number, title, context, bookId
+        number, title, context,
+        book: {
+          connect: {
+            id: Number(bookId)
+          }
+        }
       }
     })
 

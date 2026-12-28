@@ -1,8 +1,12 @@
 import z from 'zod';
 
-export const CreateBook = z.object({
-  name: z.string().min(1),
-  author: z.string().min(1),
+export const CreateBooks = z.object({
+  id: z.number().optional(),
+  name: z.string(),
+  author: z.string(),
+  rating: z.number().min(1).max(5),
+  categoryIds: z.array(z.number()),
+  coverImage: z.string().nullable()
 });
 
-export type CreateBookProps = z.infer<typeof CreateBook> 
+export type CreateBookProps = z.infer<typeof CreateBooks> 
