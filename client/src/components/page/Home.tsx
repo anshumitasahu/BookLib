@@ -19,6 +19,7 @@ export interface Books {
   author: string;
   rating: number;
   id: number;
+  coverImage: string;
 }
 
 export interface BooksMap {
@@ -132,8 +133,8 @@ export default function Home() {
           <div key={b.id}>
             <div className="w-45 h-70 pt-2">
               <img
-                src="https://s26162.pcdn.co/wp-content/uploads/2018/02/gatsby-original2.jpg"
-                alt="The Great Gatsby"
+                src={b.coverImage}
+                alt={b.name}
                 className="rounded-xl w-full h-full object-cover"
               />
             </div>

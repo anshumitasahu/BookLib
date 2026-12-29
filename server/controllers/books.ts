@@ -1,17 +1,43 @@
 import type { Request, Response } from "express";
 import type { CreateBookProps } from "../shared/books.model";
-import { prisma } from "../prisma/prismaClient";
+import { prisma } from "../prisma/prismaClient"; import { randomUUID } from "crypto";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import s3 from "../s3Client";
+import path from "path";
 
 export const PostBooks = async (req: Request, res: Response) => {
   try {
-    const { name, author, categoryIds, rating, coverImage } = req.body as CreateBookProps;
+    const { name, author, categoryIds, rating } = req.body as CreateBookProps;
+
+    if (!req.file) throw new Error("Cover image is required");
+
+    const coverImage = req.file?.buffer
+
+    const extension = path.extname(req.file.originalname);
+    const id = randomUUID();
+
+    const key = `covers/${id}${extension}`
+    const bucket = process.env.AWS_BUCKET_NAME;
+
+    const command = new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: coverImage,
+      ContentType: req.file?.mimetype
+    })
+
+    await s3.send(command);
+
+    const endpoint = process.env.AWS_ENDPOINT_URL_S3;
+
+    const publicUrl = `${endpoint}/${bucket}/${key}`;
 
     const postBooks = await prisma.book.create({
       data: {
         author,
         name,
         rating,
-        coverImage,
+        coverImage: publicUrl,
         categories: {
           connect: categoryIds.map((id: number) => ({ id }))
         }

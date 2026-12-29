@@ -6,7 +6,9 @@ export const CreateBooks = z.object({
   author: z.string(),
   rating: z.number().min(1).max(5),
   categoryIds: z.array(z.number()),
-  coverImage: z.string().nullable()
+  coverImage: z
+    .instanceof(File, { message: "Cover image is required" })
 });
 
-export type CreateBookProps = z.infer<typeof CreateBooks> 
+export type CreateBookProps = z.infer<typeof CreateBooks>
+// client side

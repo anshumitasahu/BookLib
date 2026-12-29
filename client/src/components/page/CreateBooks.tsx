@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, CheckIcon, InfoIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, InfoIcon, XIcon } from "@phosphor-icons/react";
 import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -6,14 +6,13 @@ import { API_ROUTES } from "../../constats/API_ROUTES";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { CreateBooks } from "../../shared/books.model";
 import type { CategoriesMap } from "./Home";
-import { CreateChapter } from "../../shared/chapters.models";
 
 export interface Books {
   id?: number;
   name: string;
   author: string;
   rating: number;
-  coverImage: string | null;
+  coverImage: File;
   categoryIds: number[];
 }
 
@@ -32,7 +31,7 @@ export default function CreateBook() {
 
   const [name, setName] = useState("");
   const [author, setAuthor] = useState("");
-  const [coverImage, setCoverImage] = useState("");
+  const [coverImage, setCoverImage] = useState<File | null>(null);
   const [rating, setRating] = useState("1");
   const [categoryIds, setCategoryIds] = useState<number[]>([]);
 
@@ -43,34 +42,58 @@ export default function CreateBook() {
 
   const postBooks = useMutation({
     mutationFn: async (data: Books) => {
-      const res = await axios.post(API_ROUTES.BOOKS.POST, data);
-      return res.data
-    },
-    onSuccess: (response) => {
-      alert("Created your book")
+      const formData = new FormData();
 
-      console.log("BOOK ID:", response.data.id);
+      formData.append("name", data.name);
+      formData.append("author", data.author);
+      formData.append("rating", String(data.rating));
+      formData.append("categoryIds", JSON.stringify(data.categoryIds));
+      formData.append("coverImage", data.coverImage);
+
+      console.log(data.coverImage);
+      console.log(data.coverImage instanceof File);
+
+      const res = await axios.post(
+        API_ROUTES.BOOKS.POST,
+        formData
+      );
+
+      return res.data;
+    },
+
+    onSuccess: (response) => {
+      alert("Created your book");
       setBookId(response.data.id);
       setIsNext(true);
-    }
-  })
+    },
 
-  const result = CreateBooks.safeParse({
-    name,
-    author,
-    rating: Number(rating),
-    coverImage,
-    categoryIds
+    onError: (error) => {
+      if (axios.isAxiosError(error)) {
+        console.log(JSON.stringify(error.response?.data?.errors, null, 2));
+        console.log("STATUS:", error.response?.status);
+        console.log("BACKEND ERROR:", error.response?.data);
+      } else {
+        console.log(error);
+      }
+    }
   });
 
-  if (!result.success) {
-    console.log(result.error);
-    return;
-  }
-
   const handlePost = () => {
+    const result = CreateBooks.safeParse({
+      name,
+      author,
+      rating: Number(rating),
+      coverImage,
+      categoryIds
+    });
+
+    if (!result.success) {
+      console.log(result.error.flatten());
+      return;
+    }
+
     postBooks.mutate(result.data);
-  }
+  };
 
   const getCategories = useQuery({
     queryKey: ["get-categories"],
@@ -146,44 +169,43 @@ export default function CreateBook() {
         <div className="pt-5 flex flex-col gap-4">
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-3">
-              <p className="text-sm">
-                Photo
+              <p className="text-sm">Photo</p>
+              <input
+                type="file"
+                accept="image/*"
+                className="outline-0 border border-neutral-200 w-full px-3 py-1.5 rounded-lg"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  if (file && file.size > 5 * 1024 * 1024) {
+                    alert("Image size must be 5MB or less!");
+                    e.target.value = "";
+                    return;
+                  }
+                  setCoverImage(file);
+                  setShowImg(true);
+                }}
+              />
+              <p className="text-xs text-neutral-500 flex items-center gap-1">
+                <InfoIcon size={14} />
+                Maximum image size: 5MB.
               </p>
-              <div className="flex gap-6">
-                <input
-                  type="url"
-                  className="outline-0 border border-neutral-200 w-full px-3 py-1.5 rounded-lg  focus:ring ring-neutral-500"
-                  value={coverImage}
-                  onChange={(e) => setCoverImage(e.target.value)}
-                />
-                <div className="flex gap-1">
-                  <button
-                    className="background px-3 rounded-lg text-purple-700 cursor-pointer text-xs"
-                    onClick={() => setShowImg(true)}
-                  >
-                    <CheckIcon weight="bold" />
-                  </button>
-                  <button className="bg-black/30 px-3 rounded-lg text-white cursor-pointer text-xs">
-                    <XIcon weight="bold" />
-                  </button>
-                </div>
-              </div>
-            </div>
-            <div className="relative w-30">
               {coverImage && showImg && (
-                <>
+                <div className="relative w-30">
                   <img
-                    src={coverImage}
-                    alt=""
+                    src={URL.createObjectURL(coverImage)}
+                    alt="Book cover preview"
                     className="w-30"
                   />
                   <button
-                    onClick={() => setShowImg(false)}
+                    onClick={() => {
+                      setCoverImage(null);
+                      setShowImg(false);
+                    }}
                     className="absolute -top-2 -right-2 bg-black/50 text-white rounded-full p-1"
                   >
                     <XIcon size={14} />
                   </button>
-                </>
+                </div>
               )}
             </div>
           </div>
