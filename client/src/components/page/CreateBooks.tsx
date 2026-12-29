@@ -177,7 +177,7 @@ export default function CreateBook() {
                 onChange={(e) => {
                   const file = e.target.files?.[0] ?? null;
                   if (file && file.size > 5 * 1024 * 1024) {
-                    alert("Image size must be 5MB or less!");
+                    alert("Image size must be 5MB or less!!!!!");
                     e.target.value = "";
                     return;
                   }
@@ -187,7 +187,7 @@ export default function CreateBook() {
               />
               <p className="text-xs text-neutral-500 flex items-center gap-1">
                 <InfoIcon size={14} />
-                Maximum image size: 5MB.
+                Maximum image size: 5MB
               </p>
               {coverImage && showImg && (
                 <div className="relative w-30">
