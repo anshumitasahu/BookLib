@@ -23,6 +23,7 @@ export interface Chapters {
   bookId: number;
 }
 
+
 export default function CreateBook() {
   const [isNext, setIsNext] = useState(false);
   const [showImg, setShowImg] = useState(true);
@@ -39,6 +40,28 @@ export default function CreateBook() {
   const [title, setTitle] = useState("");
   const [context, setContext] = useState("");
   const [bookId, setBookId] = useState<number | null>(null);
+
+  // const postBookImgUrl = useMutation({
+  //   mutationFn: async () => {
+  //     return "test";
+  //   }
+  // });
+
+  const postBookImgUrl = useMutation({
+    mutationFn: async (data: File) => {
+      const res = await axios.post(API_ROUTES.BOOKS.POSTIMGURL, {
+        filename: data.name,
+        mimetype: data.type
+      })
+
+      console.log("Img res:", res.data);
+      return res.data
+    }
+  })
+
+  // if (!coverImage) { return <p>Error</p> };
+
+  // const img = postBookImgUrl.mutate(coverImage)
 
   const postBooks = useMutation({
     mutationFn: async (data: Books) => {
@@ -93,6 +116,7 @@ export default function CreateBook() {
     }
 
     postBooks.mutate(result.data);
+    // postBookImgUrl.mutate()z
   };
 
   const getCategories = useQuery({

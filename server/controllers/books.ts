@@ -4,16 +4,13 @@ import { prisma } from "../prisma/prismaClient"; import { randomUUID } from "cry
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import s3 from "../s3Client";
 import path from "path";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-export const PostBooks = async (req: Request, res: Response) => {
+export const PostCoverImage = async (req: Request, res: Response) => {
   try {
-    const { name, author, categoryIds, rating } = req.body as CreateBookProps;
+    const { filename, mimetype } = req.body;
+    const extension = path.extname(filename)
 
-    if (!req.file) throw new Error("Cover image is required");
-
-    const coverImage = req.file?.buffer
-
-    const extension = path.extname(req.file.originalname);
     const id = randomUUID();
 
     const key = `covers/${id}${extension}`
@@ -22,22 +19,40 @@ export const PostBooks = async (req: Request, res: Response) => {
     const command = new PutObjectCommand({
       Bucket: bucket,
       Key: key,
-      Body: coverImage,
-      ContentType: req.file?.mimetype
+      ContentType: mimetype
     })
 
-    await s3.send(command);
+    const url = await getSignedUrl(s3, command, { expiresIn: 60 })
 
-    const endpoint = process.env.AWS_ENDPOINT_URL_S3;
+    return res.status(200).json({
+      success: true,
+      message: "Posted Book cover",
+      data: {
+        url,
+        key
+      }
+    })
+  } catch (error) {
+    console.log(error, "PostCoverImage")
 
-    const publicUrl = `${endpoint}/${bucket}/${key}`;
+    return res.status(500).json({
+      success: false,
+      message: "internal Error: PostCoverImage",
+      data: error
+    })
+  }
+}
+
+export const PostBooks = async (req: Request, res: Response) => {
+  try {
+    const { name, author, categoryIds, rating, key } = req.body as CreateBookProps;
 
     const postBooks = await prisma.book.create({
       data: {
         author,
         name,
         rating,
-        coverImage: publicUrl,
+        key,
         categories: {
           connect: categoryIds.map((id: number) => ({ id }))
         }
@@ -51,7 +66,6 @@ export const PostBooks = async (req: Request, res: Response) => {
     })
   } catch (error) {
     console.log(error, "PostBooks")
-
     return res.status(500).json({
       success: false,
       message: "internal Error: PostBooks",
